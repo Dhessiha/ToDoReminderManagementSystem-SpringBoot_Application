@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Todo Reminder System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c5cfc;
+    --accent2: #c05cf0;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --green: #30d090;
+    --red: #f04060;
+    --yellow: #f0c040;
+    --blue: #4090f0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky; top:0; z-index:100;
+  }
+  .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; }
+  .logo span { color: var(--accent); }
+  .nav-user { display:flex; align-items:center; gap:1rem; font-size:.85rem; }
+  .badge { background:var(--accent); color:#fff; padding:2px 10px; border-radius:20px; font-weight:700; font-size:.75rem; }
+  #logoutBtn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:6px 14px; border-radius:6px; cursor:pointer; font-size:.8rem; transition:.2s; }
+  #logoutBtn:hover { border-color:var(--red); color:var(--red); }
+
+  /* PAGES */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* AUTH PAGE */
+  #authPage {
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 30% 50%, #16102e 0%, var(--bg) 70%);
+  }
+  .auth-wrap { width:100%; max-width:440px; padding:1rem; }
+  .auth-hero { text-align:center; margin-bottom:2rem; }
+  .auth-hero h1 { font-size:2.6rem; font-weight:800; line-height:1.1; }
+  .auth-hero h1 span { color:var(--accent); }
+  .auth-hero p { color:var(--muted); margin-top:.5rem; font-size:.9rem; }
+
+  .tab-row { display:flex; gap:.5rem; margin-bottom:1.5rem; }
+  .tab-btn {
+    flex:1; padding:.6rem; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); cursor:pointer; font-family:'Syne',sans-serif;
+    font-size:.8rem; font-weight:600; text-align:center; transition:.2s;
+  }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:.4rem; font-weight:500; letter-spacing:.3px; text-transform:uppercase; }
+  .form-group input, .form-group select {
+    width:100%; padding:.7rem 1rem;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; color:var(--text); font-size:.9rem; font-family:'DM Sans',sans-serif;
+    transition:.2s;
+  }
+  .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--accent); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  .btn {
+    width:100%; padding:.8rem; border-radius:8px; border:none; cursor:pointer;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; transition:.2s;
+    letter-spacing:.3px;
+  }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#6a4de0; }
+  .btn-danger { background:var(--red); color:#fff; }
+  .btn-success { background:var(--green); color:#000; }
+  .btn-sm {
+    padding:.4rem .9rem; border-radius:6px; border:none; cursor:pointer;
+    font-size:.78rem; font-family:'Syne',sans-serif; font-weight:700; transition:.2s;
+  }
+
+  /* DASHBOARD */
+  #dashPage { padding:2rem; max-width:1200px; margin:0 auto; }
+
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:1.2rem 1.4rem;
+  }
+  .stat-label { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:.4rem; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; }
+  .stat-value.green { color:var(--green); }
+  .stat-value.red { color:var(--red); }
+  .stat-value.yellow { color:var(--yellow); }
+  .stat-value.blue { color:var(--blue); }
+  .stat-value.purple { color:var(--accent); }
+
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem; }
+  .section-header h3 { font-size:1.1rem; font-weight:700; }
+
+  .reminder-list { display:flex; flex-direction:column; gap:.8rem; }
+  .reminder-card {
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:1rem 1.4rem; display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    transition:.2s;
+  }
+  .reminder-card:hover { border-color:var(--accent); }
+  .r-left { flex:1; }
+  .r-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; margin-bottom:.3rem; }
+  .r-desc { font-size:.82rem; color:var(--muted); margin-bottom:.5rem; }
+  .r-meta { display:flex; gap:.8rem; flex-wrap:wrap; }
+  .r-meta span { font-size:.75rem; color:var(--muted); }
+  .r-meta span b { color:var(--text); }
+
+  .r-actions { display:flex; gap:.5rem; flex-shrink:0; }
+
+  .status-badge {
+    padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700;
+    font-family:'Syne',sans-serif; letter-spacing:.3px; text-transform:uppercase;
+  }
+  .status-PENDING { background:rgba(64,144,240,.15); color:var(--blue); border:1px solid rgba(64,144,240,.3); }
+  .status-COMPLETED { background:rgba(48,208,144,.15); color:var(--green); border:1px solid rgba(48,208,144,.3); }
+  .status-MISSED { background:rgba(240,64,96,.15); color:var(--red); border:1px solid rgba(240,64,96,.3); }
+  .status-SNOOZED { background:rgba(240,192,64,.15); color:var(--yellow); border:1px solid rgba(240,192,64,.3); }
+
+  .priority-badge {
+    padding:2px 8px; border-radius:4px; font-size:.68rem; font-weight:700;
+    font-family:'Syne',sans-serif; text-transform:uppercase;
+  }
+  .priority-High { background:rgba(240,64,96,.2); color:var(--red); }
+  .priority-Medium { background:rgba(240,192,64,.2); color:var(--yellow); }
+  .priority-Low { background:rgba(48,208,144,.2); color:var(--green); }
+
+  /* MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+    align-items:center; justify-content:center; z-index:200;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:2rem; width:100%; max-width:480px; margin:1rem;
+  }
+  .modal h3 { font-size:1.2rem; margin-bottom:1.5rem; }
+  .modal-actions { display:flex; gap:.8rem; margin-top:1.5rem; }
+  .modal-actions .btn { flex:1; }
+
+  /* TABS inside dashboard */
+  .dash-tabs { display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .dash-tab {
+    padding:.45rem 1rem; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); cursor:pointer;
+    font-size:.8rem; font-family:'Syne',sans-serif; font-weight:600; transition:.2s;
+  }
+  .dash-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  /* ANALYTICS */
+  .analytics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1rem; }
+  .a-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; text-align:center; }
+  .a-val { font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:800; }
+  .a-lbl { font-size:.72rem; color:var(--muted); text-transform:uppercase; margin-top:.3rem; }
+
+  .toast {
+    position:fixed; bottom:2rem; right:2rem; background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:.9rem 1.5rem; font-size:.85rem; z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,.4); transition:opacity .3s;
+    display:flex; align-items:center; gap:.6rem;
+  }
+  .toast.hidden { opacity:0; pointer-events:none; }
+  .toast-dot { width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0; }
+  .toast-dot.error { background:var(--red); }
+
+  .empty-state { text-align:center; padding:3rem; color:var(--muted); }
+  .empty-state .icon { font-size:2.5rem; margin-bottom:.8rem; }
+  .empty-state p { font-size:.9rem; }
+
+  /* Notification banner */
+  #notifBanner {
+    background: rgba(124,92,252,.12);
+    border: 1px solid rgba(124,92,252,.3);
+    border-radius:10px; padding:.9rem 1.4rem;
+    margin-bottom:1.5rem; display:none;
+    font-size:.85rem;
+  }
+  #notifBanner b { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR (hidden on auth) -->
+<nav id="navbar" style="display:none">
+  <div class="logo">Todo<span>Reminder</span></div>
+  <div class="nav-user">
+    <span id="navUser" style="color:var(--muted)"></span>
+    <span class="badge" id="navBadge">0 Due</span>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ======================== AUTH PAGE ======================== -->
+<div id="authPage" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <h1>Todo<span>Reminder</span></h1>
+      <p>Stay organized. Never miss a task again.</p>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchAuth('login')">Login</button>
+      <button class="tab-btn" onclick="switchAuth('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="card">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password"/>
+      </div>
+      <button class="btn btn-primary" style="margin-top:.5rem" onclick="doLogin()">Login</button>
+      <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--muted)">
+        Don't have an account? <a href="#" onclick="switchAuth('register')" style="color:var(--accent)">Register here</a>
+      </p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="card" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regFullName" placeholder="Full name"/>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="Username"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Password"/>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="regConfirm" placeholder="Confirm"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="email@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="regPhone" placeholder="Phone number"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="regGender">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="regAge" placeholder="Age" min="1"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Preferred Language</label>
+        <input type="text" id="regLang" placeholder="e.g. English"/>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== DASHBOARD PAGE ======================== -->
+<div id="dashPage" class="page">
+
+  <!-- Notification banner -->
+  <div id="notifBanner"></div>
+
+  <!-- Stats row -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value purple" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value green" id="statCompleted">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending</div>
+      <div class="stat-value blue" id="statPending">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Missed</div>
+      <div class="stat-value red" id="statMissed">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Snoozed</div>
+      <div class="stat-value yellow" id="statSnoozed">0</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="dash-tabs">
+    <button class="dash-tab active" onclick="switchTab('all')">All Reminders</button>
+    <button class="dash-tab" onclick="switchTab('missed')">Missed</button>
+    <button class="dash-tab" onclick="switchTab('summary')">Daily Summary</button>
+    <button class="dash-tab" onclick="switchTab('analytics')">Analytics</button>
+  </div>
+
+  <!-- ALL REMINDERS TAB -->
+  <div class="tab-panel active" id="tab-all">
+    <div class="section-header">
+      <h3>My Reminders</h3>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()" style="width:auto;padding:.45rem 1.1rem">+ Add Reminder</button>
+    </div>
+    <div class="reminder-list" id="reminderList"></div>
+  </div>
+
+  <!-- MISSED TAB -->
+  <div class="tab-panel" id="tab-missed">
+    <div class="section-header"><h3>Missed Reminders</h3></div>
+    <div class="reminder-list" id="missedList"></div>
+  </div>
+
+  <!-- DAILY SUMMARY TAB -->
+  <div class="tab-panel" id="tab-summary">
+    <div class="section-header"><h3>Daily Summary</h3></div>
+    <div class="card" id="summaryCard" style="max-width:480px"></div>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div class="tab-panel" id="tab-analytics">
+    <div class="section-header"><h3>Reminder Analytics</h3></div>
+    <div class="analytics-grid" id="analyticsGrid"></div>
+  </div>
+</div>
+
+<!-- ======================== ADD REMINDER MODAL ======================== -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>Add Reminder</h3>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="rTitle" placeholder="Reminder title"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="rDesc" placeholder="Brief description"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="rDate"/>
+      </div>
+      <div class="form-group">
+        <label>Time</label>
+        <input type="time" id="rTime"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Priority</label>
+      <select id="rPriority">
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:var(--surface);border:1px solid var(--border)" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReminder()">Create Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast">
+  <div class="toast-dot" id="toastDot"></div>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let currentUser = null;
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+
+function switchAuth(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  if (!username || !password) { showToast('Fill in all fields', true); return; }
+
+  try {
+    const res = await fetch(`${API}/users/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (data.success) {
+      currentUser = { id: data.userId, fullName: data.fullName, username: data.username };
+      showDashboard();
+      showToast(`Welcome back, ${data.fullName}!`);
+    } else {
+      showToast(data.message, true);
+    }
+  } catch(e) {
+    showToast('Cannot connect to server. Is Spring Boot running?', true);
+  }
+}
+
+async function doRegister() {
+  const body = {
+    fullName: document.getElementById('regFullName').value.trim(),
+    username: document.getElementById('regUsername').value.trim(),
+    password: document.getElementById('regPassword').value,
+    confirmPassword: document.getElementById('regConfirm').value,
+    email: document.getElementById('regEmail').value.trim(),
+    phone: document.getElementById('regPhone').value.trim(),
+    gender: document.getElementById('regGender').value,
+    age: parseInt(document.getElementById('regAge').value) || 0,
+    preferredLanguage: document.getElementById('regLang').value.trim()
+  };
+  if (!body.fullName || !body.username || !body.password || !body.email) {
+    showToast('Fill in all required fields', true); return;
+  }
+  try {
+    const res = await fetch(`${API}/users/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`${data.message} Your ID: ${data.userId}`);
+      switchAuth('login');
+    } else {
+      showToast(data.message, true);
+    }
+  } catch(e) {
+    showToast('Cannot connect to server', true);
+  }
+}
+
+function logout() {
+  currentUser = null;
+  showPage('authPage');
+  document.getElementById('navbar').style.display = 'none';
+  showToast('Logged out successfully');
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+
+function showDashboard() {
+  showPage('dashPage');
+  document.getElementById('navbar').style.display = 'flex';
+  document.getElementById('navUser').textContent = currentUser.fullName;
+  loadAll();
+  setInterval(() => checkNotifications(), 30000);
+  checkNotifications();
+}
+
+async function loadAll() {
+  await loadReminders();
+  await loadAnalytics();
+}
+
+async function loadReminders() {
+  try {
+    const res = await fetch(`${API}/reminders/user/${currentUser.id}`);
+    const reminders = await res.json();
+    renderReminders(reminders);
+    updateStats(reminders);
+  } catch(e) {
+    document.getElementById('reminderList').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>Could not load reminders</p></div>';
+  }
+}
+
+function renderReminders(reminders) {
+  const el = document.getElementById('reminderList');
+  if (!reminders.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No reminders yet. Add one!</p></div>';
+    return;
+  }
+  el.innerHTML = reminders.map(r => reminderCard(r)).join('');
+}
+
+function reminderCard(r) {
+  const actions = [];
+  if (r.status === 'PENDING' || r.status === 'SNOOZED') {
+    actions.push(`<button class="btn-sm btn-success" onclick="completeReminder(${r.id})">✓ Complete</button>`);
+    actions.push(`<button class="btn-sm" style="background:rgba(240,192,64,.15);color:var(--yellow)" onclick="snoozeReminder(${r.id})">⏰ Snooze</button>`);
+  }
+  actions.push(`<button class="btn-sm btn-danger" onclick="deleteReminder(${r.id})">✕</button>`);
+
+  return `
+  <div class="reminder-card" id="rc-${r.id}">
+    <div class="r-left">
+      <div class="r-title">${r.title}</div>
+      <div class="r-desc">${r.description || ''}</div>
+      <div class="r-meta">
+        <span><b>${r.date}</b> at <b>${r.time}</b></span>
+        <span class="priority-badge priority-${r.priority}">${r.priority}</span>
+        <span class="status-badge status-${r.status}">${r.status}</span>
+        ${r.snoozeCount > 0 ? `<span style="color:var(--yellow);font-size:.72rem">Snoozed ${r.snoozeCount}x</span>` : ''}
+      </div>
+    </div>
+    <div class="r-actions">${actions.join('')}</div>
+  </div>`;
+}
+
+function updateStats(reminders) {
+  const total = reminders.length;
+  const completed = reminders.filter(r=>r.status==='COMPLETED').length;
+  const pending = reminders.filter(r=>r.status==='PENDING').length;
+  const missed = reminders.filter(r=>r.status==='MISSED').length;
+  const snoozed = reminders.filter(r=>r.status==='SNOOZED').length;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statCompleted').textContent = completed;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statMissed').textContent = missed;
+  document.getElementById('statSnoozed').textContent = snoozed;
+  document.getElementById('navBadge').textContent = `${pending} Pending`;
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  document.querySelectorAll('.dash-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+
+  if (tab === 'missed') loadMissed();
+  if (tab === 'summary') loadSummary();
+  if (tab === 'analytics') loadAnalytics();
+}
+
+async function loadMissed() {
+  try {
+    const res = await fetch(`${API}/reminders/user/${currentUser.id}/missed`);
+    const missed = await res.json();
+    const el = document.getElementById('missedList');
+    if (!missed.length) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>No missed reminders!</p></div>';
+    } else {
+      el.innerHTML = missed.map(r => reminderCard(r)).join('');
+    }
+  } catch(e) { showToast('Could not load missed reminders', true); }
+}
+
+async function loadSummary() {
+  try {
+    const res = await fetch(`${API}/reminders/user/${currentUser.id}/summary`);
+    const s = await res.json();
+    document.getElementById('summaryCard').innerHTML = `
+      <div style="margin-bottom:1.5rem">
+        <div style="font-size:.8rem;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem">Date</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700">${s.date}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem">
+        <div><div style="font-size:.75rem;color:var(--muted);text-transform:uppercase">Total</div><div style="font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent)">${s.total}</div></div>
+        <div><div style="font-size:.75rem;color:var(--muted);text-transform:uppercase">Completed</div><div style="font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--green)">${s.completed}</div></div>
+        <div><div style="font-size:.75rem;color:var(--muted);text-transform:uppercase">Pending</div><div style="font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--blue)">${s.pending}</div></div>
+        <div><div style="font-size:.75rem;color:var(--muted);text-transform:uppercase">Missed</div><div style="font-size:1.8rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--red)">${s.missed}</div></div>
+      </div>`;
+  } catch(e) { showToast('Could not load summary', true); }
+}
+
+async function loadAnalytics() {
+  try {
+    const res = await fetch(`${API}/reminders/user/${currentUser.id}/analytics`);
+    const a = await res.json();
+    document.getElementById('analyticsGrid').innerHTML = `
+      <div class="a-card"><div class="a-val" style="color:var(--accent)">${a.totalReminders}</div><div class="a-lbl">Total</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--green)">${a.completed}</div><div class="a-lbl">Completed</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--blue)">${a.pending}</div><div class="a-lbl">Pending</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--red)">${a.missed}</div><div class="a-lbl">Missed</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--yellow)">${a.snoozed}</div><div class="a-lbl">Snoozed</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--red)">${a.highPriority}</div><div class="a-lbl">High Priority</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--yellow)">${a.mediumPriority}</div><div class="a-lbl">Medium Priority</div></div>
+      <div class="a-card"><div class="a-val" style="color:var(--green)">${a.lowPriority}</div><div class="a-lbl">Low Priority</div></div>`;
+  } catch(e) {}
+}
+
+// ─── REMINDER ACTIONS ────────────────────────────────────────────────────────
+
+async function completeReminder(id) {
+  try {
+    const res = await fetch(`${API}/reminders/${id}/complete`, { method:'PUT' });
+    const data = await res.json();
+    if (data.success) { showToast('Reminder completed! ✓'); loadAll(); }
+    else showToast(data.message, true);
+  } catch(e) { showToast('Error', true); }
+}
+
+async function snoozeReminder(id) {
+  try {
+    const res = await fetch(`${API}/reminders/${id}/snooze`, { method:'PUT' });
+    const data = await res.json();
+    if (data.success) { showToast('Reminder snoozed ⏰'); loadAll(); }
+    else showToast(data.message, true);
+  } catch(e) { showToast('Error', true); }
+}
+
+async function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return;
+  try {
+    const res = await fetch(`${API}/reminders/${id}`, { method:'DELETE' });
+    const data = await res.json();
+    if (data.success) { showToast('Reminder deleted'); loadAll(); }
+    else showToast(data.message, true);
+  } catch(e) { showToast('Error', true); }
+}
+
+async function checkNotifications() {
+  if (!currentUser) return;
+  try {
+    const res = await fetch(`${API}/reminders/user/${currentUser.id}/notifications`);
+    const due = await res.json();
+    const banner = document.getElementById('notifBanner');
+    if (due.length > 0) {
+      banner.style.display = 'block';
+      banner.innerHTML = `🔔 <b>${due.length} reminder(s) are due:</b> ${due.map(r=>r.title).join(', ')}`;
+      loadAll();
+    } else {
+      banner.style.display = 'none';
+    }
+  } catch(e) {}
+}
+
+// ─── ADD REMINDER MODAL ──────────────────────────────────────────────────────
+
+function openAddModal() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('rDate').value = today;
+  document.getElementById('addModal').classList.add('open');
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('open');
+  ['rTitle','rDesc','rDate','rTime'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function submitReminder() {
+  const title = document.getElementById('rTitle').value.trim();
+  const description = document.getElementById('rDesc').value.trim();
+  const date = document.getElementById('rDate').value;
+  const time = document.getElementById('rTime').value;
+  const priority = document.getElementById('rPriority').value;
+
+  if (!title || !date || !time) { showToast('Title, date and time are required', true); return; }
+
+  try {
+    const res = await fetch(`${API}/reminders/add`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ userId: currentUser.id, title, description, date, time, priority })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`${data.message} ID: ${data.reminderId}`);
+      closeAddModal();
+      loadAll();
+    } else {
+      showToast(data.message, true);
+    }
+  } catch(e) { showToast('Error creating reminder', true); }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+let toastTimer;
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  const dot = document.getElementById('toastDot');
+  document.getElementById('toastMsg').textContent = msg;
+  dot.className = 'toast-dot' + (isError ? ' error' : '');
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+
+// Close modal on outside click
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+</script>
+</body>
+</html>
